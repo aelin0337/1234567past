@@ -5,12 +5,14 @@ import {
   getOrderById,
   createOrder,
   updateOrderStatus,
-  deleteOrder
+  deleteOrder,
+  getMyOrders
 } from "../controllers/orderController.js";
 
 const router = express.Router();
 
 router.get("/", authMiddleware, adminOnly, getAllOrders); 
+router.get("/my", authMiddleware, getMyOrders);
 router.get("/:id", authMiddleware, getOrderById);
 router.post("/", authMiddleware, createOrder);
 router.put("/:id", authMiddleware, adminOnly, updateOrderStatus);

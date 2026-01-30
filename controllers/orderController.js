@@ -1,4 +1,39 @@
 import Order from "../models/Order.js";
+import Book from "../models/Book.js"; 
+// ================== Мои заказы ==================
+export const getMyOrders = async (req, res) => {
+  try {
+    const orders = await Order.find({ userId: req.user._id });
+
+    // Для каждого заказа заменяем bookId на данные книги
+    const ordersWithDetails = await Promise.all(
+      orders.map(async order => {
+        const detailedItems = await Promise.all(
+          order.items.map(async item => {
+            const book = await Book.findById(item.bookId).select('title author price');
+            return {
+              ...item.toObject(),
+              title: book?.title || "Неизвестная книга",
+              author: book?.author || "Неизвестный автор"
+            };
+          })
+        );
+
+        return {
+          ...order.toObject(),
+          items: detailedItems
+        };
+      })
+    );
+
+    res.json(ordersWithDetails);
+  } catch (error) {
+    res.status(500).json({
+      message: "Ошибка при получении ваших заказов",
+      error: error.message,
+    });
+  }
+};
 
 // Получить все заказы
 export const getAllOrders = async (req, res) => {

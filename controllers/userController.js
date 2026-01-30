@@ -91,6 +91,12 @@ export const updateUser = async (req, res) => {
     });
   }
 };
+// ================== Мой профиль ==================
+export const getMe = async (req, res) => {
+  const user = await User.findById(req.user._id).select("-passwordHash");
+  res.json(user);
+};
+
 
 // ================== Удаление пользователя ==================
 export const deleteUser = async (req, res) => {

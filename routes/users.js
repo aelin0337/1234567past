@@ -7,7 +7,8 @@ import {
   login,
   registerUser,
   updateUser,
-  deleteUser
+  deleteUser,
+  getMe
 } from "../controllers/userController.js";
 
 const router = express.Router();
@@ -20,6 +21,7 @@ router.post("/login", login);
 
 // Получить всех пользователей (только для админов)
 router.get("/", authMiddleware, adminOnly, getAllUsers);
+router.get("/me", authMiddleware, getMe);
 
 // CRUD отдельного пользователя
 router.get("/:id", authMiddleware, getUserById);

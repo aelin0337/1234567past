@@ -2,28 +2,20 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 export const authMiddleware = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Нет токена' });
+  }
+
+  const token = authHeader.split(' ')[1];
+
   try {
-    const authHeader = req.header("Authorization");
-
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ message: "Нет токена" });
-    }
-
-    const token = authHeader.replace("Bearer ", "");
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const user = await User.findById(decoded.id).select("-passwordHash");
-    if (!user) {
-      return res.status(401).json({ message: "Пользователь не найден" });
-    }
-
-    req.user = user;
+    req.user = await User.findById(decoded.id);
+    if (!req.user) throw new Error('Пользователь не найден');
     next();
-  } catch (error) {
-    res.status(401).json({
-      message: "Ошибка авторизации",
-      error: error.message,
-    });
+  } catch (err) {
+    res.status(401).json({ message: 'Невалидный токен' });
   }
 };
 
